@@ -77,6 +77,8 @@
     (-> (.getElementById js/document "description")
         .-innerHTML
         (set! description))
+    ;; show the instructions modal when loading a new level
+    (show-instructions-modal)
     nil))
 
 (defn reload-scene []
@@ -104,28 +106,20 @@
           (recur (.-firstChild ga)))))))
 
 (defn hide-div [id]
-  (let [ga (-> id
-               (js/document.getElementById))]
-    (-> ga
-        .-style
-        .-display
-        (set! "none"))
-    (-> ga
-        .-style
-        .-pointerEvents
-        (set! "none"))))
+  (let [el (js/document.getElementById id)]
+    (-> el .-classList (.add "hidden"))))
 
 (defn show-div [id]
-  (let [ga (-> id
-               (js/document.getElementById))]
-    (-> ga
-        .-style
-        .-display
-        (set! ""))
-    (-> ga
-        .-style
-        .-pointerEvents
-        (set! ""))))
+  (let [el (js/document.getElementById id)]
+    (-> el .-classList (.remove "hidden"))))
+
+(defn show-instructions-modal []
+  (let [modal (js/document.getElementById "instructions-modal")]
+    (-> modal .-classList (.remove "hidden"))))
+
+(defn hide-instructions-modal []
+  (let [modal (js/document.getElementById "instructions-modal")]
+    (-> modal .-classList (.add "hidden"))))
 
 (defn HTMLButton [text handler]
   (let [button (js/document.createElement "button")]
@@ -140,15 +134,49 @@
 
 (declare create-menu)
 
+(defn handle-resize []
+  (when-let [app (get-app)]
+    (let [container (.getElementById js/document "gameview")
+          stage (.-stage app)
+          renderer (.-renderer app)]
+      (when (and container stage renderer)
+        (let [container-width (.-clientWidth container)
+              container-height (.-clientHeight container)
+              [game-width game-height] (get-config [:screen-res])
+              scale-x (/ container-width game-width)
+              scale-y (/ container-height game-height)
+              scale (min scale-x scale-y)]
+          ;; Update stage scale
+          (set! (-> stage .-scale .-x) scale)
+          (set! (-> stage .-scale .-y) scale)
+          ;; Update renderer size
+          (let [scaled-width (* game-width scale)
+                scaled-height (* game-height scale)]
+            (.resize renderer scaled-width scaled-height)))))))
+
 (defn create-app [div & {:keys [options resize]}]
-  (-> "codeeditor"
-      js/document.getElementById
-      (.prepend (HTMLButton "Back to menu" #(create-menu))))
+  ;; Attach back button handler
+  (when-let [back-button (.getElementById js/document "back-button")]
+    (set! (.-onclick back-button) #(create-menu)))
+  
+  ;; Attach instructions modal handlers
+  (when-let [instructions-btn (.getElementById js/document "instructions-button")]
+    (set! (.-onclick instructions-btn) #(show-instructions-modal)))
+  
+  (when-let [close-btn (.getElementById js/document "close-modal")]
+    (set! (.-onclick close-btn) #(hide-instructions-modal)))
+  
+  ;; Close modal when clicking outside
+  (when-let [modal (.getElementById js/document "instructions-modal")]
+    (set! (.-onclick modal) 
+          (fn [e] 
+            (when (= (.-id (.-target e)) "instructions-modal")
+              (hide-instructions-modal)))))
 
   (p/let [_ (tl/load-scenes)
           [x y] (get-config [:screen-res])
           element (.getElementById js/document div)
-          app (js/PIXI.Application. (clj->js {"resizeTo" element}))]
+          app (js/PIXI.Application. (clj->js {}))]
     (add-config [:screen-resize] resize)
     (p/let [_ (.init app (clj->js (merge {:width (-> x (* resize) int)
                                           :height (-> y (* resize) int)} options)))]
@@ -158,14 +186,22 @@
       (load-audios))
 
     (swap! game assoc :app app)
+    
+    ;; Add resize listener
+    (.addEventListener js/window "resize" handle-resize)
+    
+    ;; Initial resize to fit container (called immediately and after a delay in case the DOM isn't completely layed out yet)
+    (handle-resize)
+    (js/setTimeout handle-resize 200)
+    
     (playsong)))
 
 (defn load-level [level]
-  (clear-div "menu")
+  (hide-div "menu")
   (show-div "codeeditor")
   (if (nil? (get-app))
     (do
-      (p/let [_ (create-app "mypixi" :options {:background "#ff0000"} :resize 1.5)]
+      (p/let [_ (create-app "mypixi" :options {:background "#ffffff"} :resize 1.5)]
         (->> level (str "level-") keyword set-level))
       (klipse-plugin/init #js {:selector ".language-klipse"
                                :selector_reagent ".language-reagent"
@@ -178,6 +214,7 @@
   (let [levels (get-completed-levels)
         m (-> "menu" (js/document.getElementById))]
     (clear-div "menu")
+    (show-div "menu")
     (hide-div "codeeditor")
     (.appendChild m (HTMLdiv "Welcome to juliaworld!"))
     (dotimes [n levels]
