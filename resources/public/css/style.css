@@ -1,0 +1,442 @@
+/* JuliaWorld Neo-Brutalism Theme */
+/* CSS Variables - change these to customize the theme */
+:root {
+  /* Pastel Palette */
+  --color-primary: #FFB4D6;
+  --color-secondary: #A0E7E5;
+  --color-accent: #FFDAB9;
+  --color-warning: #FFE5B4;
+  --color-background: #FFF8E7;
+  --color-text: #1A1A1A;
+  --color-border: #000000;
+  --color-white: #FFFFFF;
+  
+  /* Typography */
+  --font-heading: 'DM Sans', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'FiraCode', monospace;
+  
+  /* Spacing & Effects */
+  --border-width: 5px;
+  --shadow-offset: 6px;
+  --border-radius: 0px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 20px;
+  --spacing-lg: 32px;
+  --spacing-xl: 48px;
+  
+  /* Panel Sizes */
+  --description-width-expanded: 300px;
+  --description-width-collapsed: 50px;
+  --editor-width: 450px;
+  --transition-speed: 0.3s;
+}
+
+/* Import Fonts */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap');
+
+/* Reset & Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  overflow: hidden;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: var(--spacing-lg);
+}
+
+h2 {
+  font-size: 2rem;
+  margin-bottom: var(--spacing-md);
+}
+
+h3 {
+  font-size: 1.5rem;
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Menu Screen Styles */
+#menu {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: var(--spacing-lg);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+}
+
+#menu:not(.hidden) {
+  display: flex;
+}
+
+#menu > div:first-child {
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-xl);
+  text-transform: uppercase;
+  text-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-border);
+  letter-spacing: -0.02em;
+}
+
+/* Game Screen Layout */
+#codeeditor {
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--color-background);
+}
+
+#codeeditor:not(.hidden) {
+  display: flex;
+}
+
+#game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  background-color: var(--color-primary);
+  border-bottom: var(--border-width) solid var(--color-border);
+  box-shadow: 0 var(--shadow-offset) 0 var(--color-border);
+}
+
+#game-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  align-items: stretch;
+}
+
+/* Instructions Modal */
+#instructions-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-lg);
+}
+
+#instructions-modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background-color: var(--color-accent);
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: calc(var(--shadow-offset) * 2) calc(var(--shadow-offset) * 2) 0 var(--color-border);
+  max-width: 600px;
+  max-height: 80vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  background-color: var(--color-primary);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.modal-close {
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background-color: var(--color-secondary);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--color-border);
+  transition: all 0.1s ease;
+  min-width: 40px;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--color-border);
+}
+
+.modal-close:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--color-border);
+}
+
+#description {
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Instructions Button in Header */
+#instructions-button {
+  background-color: var(--color-warning);
+  font-size: 1rem;
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin: 0;
+}
+
+/* Game Canvas */
+#gameview {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-white);
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-border);
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+}
+
+#mypixi {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#mypixi canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Code Editor Panel */
+#editor-panel {
+  flex: 0 0 500px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+#editor-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-white);
+  border: var(--border-width) solid var(--color-border);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-border);
+  overflow: hidden;
+}
+
+#editor {
+  flex: 1;
+  width: 100%;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  resize: none;
+  outline: none;
+}
+
+/* Buttons */
+button {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--color-secondary);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-border);
+  transition: all 0.1s ease;
+  position: relative;
+  margin: var(--spacing-sm) 0;
+}
+
+button:hover {
+  transform: translate(2px, 2px);
+  box-shadow: calc(var(--shadow-offset) - 2px) calc(var(--shadow-offset) - 2px) 0 var(--color-border);
+}
+
+button:active {
+  transform: translate(var(--shadow-offset), var(--shadow-offset));
+  box-shadow: 0 0 0 var(--color-border);
+}
+
+#menu button {
+  min-width: 300px;
+  background-color: var(--color-white);
+  font-size: 1.5rem;
+}
+
+#run-button {
+  width: 100%;
+  background-color: var(--color-warning);
+  font-size: 1.5rem;
+  padding: var(--spacing-lg);
+  margin: 0;
+}
+
+#back-button {
+  background-color: var(--color-white);
+  font-size: 1rem;
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin: 0;
+}
+
+/* CodeMirror Integration */
+.CodeMirror {
+  height: 100% !important;
+  border: none !important;
+  font-family: var(--font-mono) !important;
+  font-size: 14px !important;
+}
+
+.CodeMirror-scroll {
+  overflow: auto !important;
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+  #editor-panel {
+    flex: 0 0 450px;
+  }
+}
+
+@media (max-width: 1100px) {
+  #game-container {
+    flex-direction: column;
+  }
+  
+  #gameview {
+    flex: 1;
+    min-height: 400px;
+  }
+  
+  #editor-panel {
+    flex: 0 0 auto;
+    height: 300px;
+  }
+  
+  .modal-content {
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 20px;
+    --spacing-xl: 28px;
+    --border-width: 3px;
+    --shadow-offset: 4px;
+  }
+  
+  h1 {
+    font-size: 2rem;
+  }
+  
+  #menu > div:first-child {
+    font-size: 2.5rem;
+  }
+  
+  button {
+    font-size: 1rem;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+  
+  #menu button {
+    min-width: 250px;
+    font-size: 1.25rem;
+  }
+  
+  .modal-content {
+    max-width: 95%;
+  }
+  
+  #instructions-modal {
+    padding: var(--spacing-sm);
+  }
+}
+
+/* Loading States & Animations */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.loading {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-sm { margin-top: var(--spacing-sm); }
+.mt-md { margin-top: var(--spacing-md); }
+.mt-lg { margin-top: var(--spacing-lg); }
+.mb-sm { margin-bottom: var(--spacing-sm); }
+.mb-md { margin-bottom: var(--spacing-md); }
+.mb-lg { margin-bottom: var(--spacing-lg); }
